@@ -1,0 +1,253 @@
+/* ==========================================================================
+   NEBULA TCG — Estilos del checkout (pago)
+   --------------------------------------------------------------------------
+   Archivo separado a propósito, igual que cart.css: no toca
+   resources/css/app.css (identidad visual del resto del sitio). Se
+   importa desde resources/js/checkout.js, así que Vite lo agrupa junto
+   a ese módulo — sin declarar una segunda entrada @vite en cada vista.
+
+   ENCAPSULADO: todas las reglas van bajo el selector raíz `.checkout-page`
+   (la clase que lleva el <body> de resources/views/checkout/index.blade.php
+   y confirmacion.blade.php) para que NADA de este archivo pueda afectar
+   por accidente al navbar, footer, home, catálogo o carrito.
+
+   Reutiliza las variables --nebula-* definidas en app.css para mantener
+   la misma paleta que el resto del sitio.
+   ========================================================================== */
+
+/* --- Progreso simple (Carrito -> Entrega y pago -> Confirmación) --- */
+.checkout-page .checkout-steps {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.checkout-page .checkout-steps__item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--nebula-white);
+    opacity: 0.4;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.checkout-page .checkout-steps__item:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background-color: var(--nebula-border);
+    margin-left: 0.5rem;
+}
+
+.checkout-page .checkout-steps__item.is-done {
+    opacity: 0.85;
+    color: var(--nebula-blue);
+}
+
+.checkout-page .checkout-steps__item.is-current {
+    opacity: 1;
+    color: var(--nebula-yellow);
+}
+
+/* --- Tarjetas de sección (cliente / entrega / método de pago) --- */
+.checkout-page .checkout-card {
+    background-color: var(--nebula-bg-card);
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+}
+
+.checkout-page .checkout-input {
+    background-color: #0f172a;
+    border: 1px solid var(--nebula-border);
+    color: var(--nebula-white);
+}
+
+.checkout-page .checkout-input::placeholder {
+    color: rgba(248, 250, 252, 0.35);
+}
+
+.checkout-page .checkout-input:focus {
+    background-color: #0f172a;
+    color: var(--nebula-white);
+    border-color: var(--nebula-blue);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+}
+
+.checkout-page .checkout-input.is-invalid {
+    border-color: var(--nebula-red);
+}
+
+/* --- Método de pago: radios como tarjetas modernas --- */
+.checkout-page .payment-option__input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.checkout-page .payment-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--nebula-border);
+    border-radius: 0.75rem;
+    background-color: #0f172a;
+    color: var(--nebula-white);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.checkout-page .payment-option:hover {
+    border-color: var(--nebula-blue);
+}
+
+.checkout-page .payment-option__input:checked + .payment-option {
+    border-color: var(--nebula-blue);
+    background-color: rgba(59, 130, 246, 0.12);
+}
+
+.checkout-page .payment-option__input:focus-visible + .payment-option {
+    outline: 2px solid var(--nebula-blue);
+    outline-offset: 2px;
+}
+
+/* --- Resumen del pedido: miniaturas de producto --- */
+.checkout-page .checkout-summary-items__img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background-color: #0f172a;
+    flex-shrink: 0;
+}
+
+.checkout-page .summary-card {
+    background-color: var(--nebula-bg-card);
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+}
+
+@media (min-width: 992px) {
+    .checkout-page .summary-card {
+        position: sticky;
+        top: 100px;
+    }
+}
+
+/* --- Total del resumen del pedido: máximo contraste sobre el fondo
+   oscuro (mismo criterio que .cart-page .cart-total, pero encapsulado
+   aquí porque esa regla vive bajo `.cart-page` y no aplica en checkout) --- */
+.checkout-page .cart-total {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--nebula-yellow);
+    white-space: nowrap;
+}
+
+/* --- Alertas del checkout: coherentes con la identidad Nebula, nunca
+   las franjas azul/blanco genéricas de Bootstrap. Encapsuladas 100%
+   bajo `.checkout-page` para no tocar alertas en el resto del sitio. --- */
+.checkout-page .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    max-width: 100%;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.75rem;
+    border-width: 1px;
+    border-style: solid;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.checkout-page .alert > i {
+    font-size: 1.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.checkout-page .alert-info {
+    background-color: #0c2d4d;
+    border-color: var(--nebula-blue);
+    color: #bfe4ff;
+}
+
+.checkout-page .alert-info > i {
+    color: var(--nebula-blue);
+}
+
+.checkout-page .alert-warning {
+    background-color: #3d2f05;
+    border-color: var(--nebula-yellow);
+    color: #fde68a;
+}
+
+.checkout-page .alert-warning > i {
+    color: var(--nebula-yellow);
+}
+
+.checkout-page .alert-danger {
+    background-color: #3d0f0f;
+    border-color: var(--nebula-red);
+    color: #fecaca;
+}
+
+.checkout-page .alert-danger > i {
+    color: var(--nebula-red);
+}
+
+.checkout-page .alert-success {
+    background-color: #0b3320;
+    border-color: #22c55e;
+    color: #bbf7d0;
+}
+
+.checkout-page .alert-success > i {
+    color: #4ade80;
+}
+
+@media (max-width: 575.98px) {
+    .checkout-page .alert {
+        font-size: 0.875rem;
+        padding: 0.75rem 0.9rem;
+    }
+
+    .checkout-page .cart-total {
+        font-size: 1.35rem;
+    }
+}
+
+/* --- Botón "Confirmar pedido y pagar": estado de envío/cargando --- */
+.checkout-page [data-checkout-submit]:disabled {
+    opacity: 0.75;
+    cursor: wait;
+}
+
+/* --- Página de confirmación --- */
+.checkout-page .confirmation-banner {
+    background-color: var(--nebula-bg-card);
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+    padding: 2rem 1rem;
+}
+
+.checkout-page .tracking-code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    letter-spacing: 0.03em;
+}
+
+@media (max-width: 767.98px) {
+    .checkout-page .checkout-steps__item span {
+        display: none;
+    }
+}

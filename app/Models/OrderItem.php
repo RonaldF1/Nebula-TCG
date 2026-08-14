@@ -15,6 +15,13 @@ class OrderItem extends Model
         'precio_unitario',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'precio_unitario' => 'decimal:2',
+        ];
+    }
+
     public function order()
     {
         return $this->belongsTo(Order::class);

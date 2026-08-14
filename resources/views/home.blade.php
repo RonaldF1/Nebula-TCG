@@ -40,10 +40,7 @@
                     <!-- Accesos de Usuario y Carrito -->
                     <div class="d-flex align-items-center ms-auto ms-lg-0">
                         <a href="{{ route('profile.edit') }}" class="me-3 text-white" title="Mi cuenta"><i class="bi bi-person fs-4"></i></a>
-                        <a href="/carrito" class="position-relative text-white" title="Carrito">
-                            <i class="bi bi-cart fs-4"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-red">0</span>
-                        </a>
+                        @include('partials.cart-badge')
                     </div>
                 </div>
             </div>

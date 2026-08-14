@@ -28,7 +28,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Nebula-TCG no usa /dashboard (es scaffolding de Breeze sin
+        // relación con el flujo del sitio). Si el login se originó al
+        // intentar visitar otra página protegida (p. ej. /checkout tras
+        // presionar "Proceder al pago"), Laravel ya guardó esa URL como
+        // "intended" y aquí se respeta; si no hay ninguna, el destino
+        // por defecto es el home.
+        return redirect()->intended(route('home', absolute: false));
     }
 
     /**

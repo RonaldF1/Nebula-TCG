@@ -2,13 +2,13 @@
    NEBULA TCG - app.js
    JS general del sitio (fuera de las páginas de Breeze/dashboard,
    que usan su propio pipeline de Vite/Alpine).
-   Por ahora no había JS propio suelto en las vistas; este archivo
-   queda listo para futuras fases (ej. carrito con fetch/AJAX en la
-   Fase 4 de carrito de compras).
    ============================================================ */
 
-document.addEventListener('DOMContentLoaded', function () {
-    // Punto de entrada general del sitio Nebula TCG.
-    // Próximamente: lógica de carrito (agregar/quitar sin recargar),
-    // actualización del contador del carrito en el navbar, etc.
-});
+// Carrito de compras: agregar/actualizar/eliminar sin recargar,
+// badge del navbar, toasts. Ver resources/js/cart.js.
+import './cart.js';
+
+// Checkout: protección de doble clic en "Confirmar pedido y pagar".
+// Mismo patrón que cart.js — se importa aquí para no tener que agregar
+// una segunda entrada @vite en las vistas de checkout.
+import './checkout.js';

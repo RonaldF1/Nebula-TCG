@@ -1,0 +1,229 @@
+/* ==========================================================================
+   NEBULA TCG — Estilos del carrito de compras
+   --------------------------------------------------------------------------
+   Archivo separado a propósito: no toca resources/css/app.css (identidad
+   visual del resto del sitio, hecha por el equipo). Se importa desde
+   resources/js/cart.js, así que Vite lo agrupa junto a ese módulo — sin
+   tener que declarar una segunda entrada @vite en cada vista.
+
+   ENCAPSULADO: todas las reglas van bajo el selector raíz `.cart-page`
+   (la clase que lleva el <body> de resources/views/carrito/index.blade.php)
+   para que NADA de este archivo pueda afectar por accidente al navbar,
+   footer, home o catálogo. La única excepción intencional es el bloque de
+   TOASTS al final: esos avisos ("producto agregado", etc.) se disparan
+   también desde el catálogo y el detalle de producto cuando el usuario le
+   da "Agregar al carrito" ahí, no solo dentro de /carrito, así que sus
+   clases (`.cart-toast*`) quedan sin anidar bajo `.cart-page` a propósito.
+   Son nombres de clase exclusivos del carrito (no genéricos ni de
+   Bootstrap), por lo que no chocan con nada del resto del sitio.
+
+   Reutiliza las variables --nebula-* definidas en app.css para mantener
+   la misma paleta.
+   ========================================================================== */
+
+.cart-page .text-nebula-blue {
+    color: var(--nebula-blue) !important;
+}
+
+/* --- Tarjeta de artículo del carrito --- */
+.cart-page .cart-item-card {
+    background-color: var(--nebula-bg-card);
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cart-page .cart-item-card:hover {
+    border-color: var(--nebula-blue);
+}
+
+.cart-page .cart-item-card.is-removing {
+    opacity: 0.4;
+    transform: scale(0.98);
+    pointer-events: none;
+}
+
+.cart-page .cart-item-card__img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    background-color: #0f172a;
+}
+
+.cart-page .btn-remove-item {
+    background: transparent;
+    border: 1px solid var(--nebula-border);
+    color: #f87171;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.cart-page .btn-remove-item:hover {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: var(--nebula-red);
+    color: var(--nebula-red);
+}
+
+.cart-page .btn-remove-item:active {
+    transform: scale(0.94);
+}
+
+.cart-page .btn-remove-item:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* --- Control de cantidad (− 2 +) --- */
+.cart-page .qty-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--nebula-border);
+    border-radius: 0.6rem;
+    overflow: hidden;
+    background-color: #0f172a;
+    width: 100%;
+    max-width: 130px;
+}
+
+.cart-page .qty-stepper__btn {
+    background-color: #111622;
+    color: var(--nebula-white);
+    border: none;
+    width: 34px;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cart-page .qty-stepper__btn:hover {
+    background-color: var(--nebula-blue);
+    color: #0f172a;
+}
+
+.cart-page .qty-stepper__btn:active {
+    transform: scale(0.96);
+}
+
+.cart-page .qty-stepper__btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background-color: #111622;
+    color: var(--nebula-white);
+}
+
+.cart-page .qty-stepper__input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background-color: transparent !important;
+    color: var(--nebula-white) !important;
+    text-align: center;
+    font-weight: 700;
+    -moz-appearance: textfield;
+}
+
+.cart-page .qty-stepper__input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.cart-page .qty-stepper__input::-webkit-outer-spin-button,
+.cart-page .qty-stepper__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.cart-page .qty-stepper.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* --- Tarjeta de resumen del pedido --- */
+.cart-page .summary-card {
+    background-color: var(--nebula-bg-card);
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+}
+
+.cart-page .cart-total {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--nebula-yellow);
+}
+
+@media (min-width: 992px) {
+    .cart-page .summary-card {
+        position: sticky;
+        top: 100px;
+    }
+}
+
+/* --- Carrito vacío --- */
+.cart-page .empty-cart {
+    background-color: var(--nebula-bg-card);
+    border: 1px dashed var(--nebula-border);
+    border-radius: 1rem;
+}
+
+@media (max-width: 767.98px) {
+    .cart-page .qty-stepper {
+        max-width: 100%;
+    }
+}
+
+/* ==========================================================================
+   Toasts de feedback — EXCEPCIÓN intencional, sin anidar bajo `.cart-page`.
+   Se disparan desde catálogo/detalle de producto también (al agregar al
+   carrito desde ahí), no solo desde /carrito. Nombres de clase exclusivos
+   del carrito, no genéricos, así que no afectan a nada más del sitio.
+   ========================================================================== */
+.cart-toast-container {
+    position: fixed;
+    top: 90px;
+    right: 1rem;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: min(360px, calc(100vw - 2rem));
+}
+
+.cart-toast {
+    background-color: #111622;
+    border: 1px solid var(--nebula-border);
+    border-left: 4px solid var(--nebula-blue);
+    color: var(--nebula-white);
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.cart-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.cart-toast--success { border-left-color: #22c55e; }
+.cart-toast--error { border-left-color: var(--nebula-red); }
+
+.cart-toast__icon { font-size: 1.1rem; line-height: 1; }
+.cart-toast--success .cart-toast__icon { color: #22c55e; }
+.cart-toast--error .cart-toast__icon { color: var(--nebula-red); }

@@ -1,0 +1,15 @@
+/* ==========================================================================
+   NEBULA TCG — Tailwind, EXCLUSIVO para las páginas de autenticación
+   de Laravel Breeze (login, register, forgot-password, etc.) que usan
+   layouts/guest.blade.php.
+   --------------------------------------------------------------------------
+   A propósito NO se importa en resources/css/app.css: el resto del sitio
+   (home, catálogo, carrito) usa Bootstrap 5 + la identidad visual propia
+   de Nebula TCG. Cargar Tailwind (su "preflight"/reset global) junto con
+   Bootstrap en la misma página rompe el posicionamiento de los menús y
+   dropdowns de Bootstrap (los deja "flotando" al final del documento).
+   Por eso viven en archivos y entradas de Vite completamente separadas.
+   ========================================================================== */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

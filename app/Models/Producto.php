@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Producto extends Model
 {
+    use HasFactory;
+
     protected $table = 'productos';
 
     protected $fillable = [
@@ -44,6 +47,16 @@ class Producto extends Model
     public function vistas()
     {
         return $this->hasMany(Vista::class, 'producto_id');
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class, 'producto_id');
+    }
+
+    public function tieneStock(int $cantidad = 1): bool
+    {
+        return $this->stock >= $cantidad;
     }
 
     private const CARPETA_PRODUCTOS = 'images/productos';

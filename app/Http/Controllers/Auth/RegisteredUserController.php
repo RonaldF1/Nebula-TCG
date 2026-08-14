@@ -51,6 +51,12 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // Nebula-TCG no usa /dashboard (es scaffolding de Breeze sin
+        // relación con el flujo del sitio). Si el registro se originó
+        // al intentar visitar otra página protegida (p. ej. /checkout
+        // tras presionar "Proceder al pago"), Laravel ya guardó esa URL
+        // como "intended" y aquí se respeta; si no hay ninguna, el
+        // destino por defecto es el carrito.
+        return redirect()->intended(route('carrito.index', absolute: false));
     }
 }

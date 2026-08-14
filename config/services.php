@@ -35,4 +35,35 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pasarelas de pago del checkout (Nebula TCG)
+    |--------------------------------------------------------------------------
+    |
+    | SIEMPRE en modo de prueba/sandbox para este proyecto universitario.
+    | Sin estas credenciales configuradas en .env, StripePaymentService /
+    | PayPalPaymentService lanzan GatewayNoConfiguradoException en vez de
+    | fingir un pago exitoso (ver app/Services/Payments).
+    |
+    */
+
+    'stripe' => [
+        // Clave publicable: no es secreta, pero no se usa desde este
+        // backend (solo haría falta si se integrara Stripe.js en el
+        // navegador, que este proyecto no hace).
+        'key' => env('STRIPE_KEY'),
+        // Clave secreta: autentica cada llamada a la API de Stripe.
+        'secret' => env('STRIPE_SECRET'),
+        // Firma del webhook (la generan el Stripe CLI o el dashboard).
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        // "sandbox" | "live" — este proyecto solo debe usar "sandbox".
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+    ],
+
 ];

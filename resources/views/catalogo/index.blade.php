@@ -42,10 +42,7 @@
                     <!-- Accesos de Usuario y Carrito -->
                     <div class="d-flex align-items-center ms-auto ms-lg-0">
                         <a href="{{ route('profile.edit') }}" class="me-3 text-white" title="Mi cuenta"><i class="bi bi-person fs-4"></i></a>
-                        <a href="/carrito" class="position-relative text-white" title="Carrito">
-                            <i class="bi bi-cart fs-4"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill badge-red">0</span>
-                        </a>
+                        @include('partials.cart-badge')
                     </div>
                 </div>
             </div>
@@ -155,7 +152,16 @@
                                     <h6 class="card-title">{{ $producto->nombre }}</h6>
                                     <p class="card-text small text-muted mb-1">{{ $producto->categoria->nombre }} @if($producto->set) · {{ $producto->set }} @endif</p>
                                     <p class="card-text fw-bold">₡{{ number_format($producto->precio, 2) }}</p>
-                                    <a href="{{ route('catalogo.show', $producto) }}" class="btn btn-sm btn-nebula-primary">Ver detalle</a>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ route('catalogo.show', $producto) }}" class="btn btn-sm btn-nebula-primary flex-fill">Ver detalle</a>
+                                        <form method="POST" action="{{ route('carrito.agregar', $producto) }}" class="js-add-to-cart-form flex-fill" data-producto-nombre="{{ $producto->nombre }}">
+                                            @csrf
+                                            <input type="hidden" name="cantidad" value="1">
+                                            <button type="submit" class="btn btn-sm btn-nebula-accent w-100" {{ $producto->stock < 1 ? 'disabled' : '' }} title="Agregar al carrito">
+                                                <i class="bi bi-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
