@@ -8,25 +8,32 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
- * PayPal Orders API v2, pensado para SANDBOX mientras el proyecto no
- * tenga credenciales "live" (y nunca debería, para este proyecto
- * universitario).
+ * PayPal Orders API v2.
  *
- * Igual que Stripe, se habla HTTP directo (sin el SDK de PayPal) para
- * no agregar una dependencia de Composer nueva. El comprador aprueba
- * el pago e ingresa sus datos en la página alojada por PayPal; este
- * servidor nunca ve credenciales de su cuenta ni datos de tarjeta.
+ * Este proyecto utiliza PayPal Sandbox.
+ *
+ * Nebula TCG trabaja internamente con colones costarricenses (CRC),
+ * pero PayPal Orders API no admite CRC. Por este motivo, únicamente
+ * al enviar el pago a PayPal se convierte el total del pedido a USD.
+ *
+ * El pedido dentro de Nebula continúa almacenándose y mostrándose
+ * normalmente en CRC.
  */
 class PayPalPaymentService implements PaymentGatewayInterface
 {
+    /**
+     * Nombre interno del proveedor.
+     */
     public function proveedor(): string
     {
         return 'paypal';
     }
 
+    /**
+     * Devuelve la URL correspondiente al entorno configurado.
+     */
     private function baseUrl(): string
     {
         return config('services.paypal.mode') === 'live'
@@ -34,93 +41,176 @@ class PayPalPaymentService implements PaymentGatewayInterface
             : 'https://api-m.sandbox.paypal.com';
     }
 
+    /**
+     * Comprueba que existan las credenciales de PayPal.
+     */
     private function credencialesConfiguradas(): bool
     {
-        return (bool) config('services.paypal.client_id') && (bool) config('services.paypal.client_secret');
+        return (bool) config('services.paypal.client_id')
+            && (bool) config('services.paypal.client_secret');
     }
 
+    /**
+     * Obtiene un token OAuth de PayPal.
+     */
     private function tokenAcceso(): string
     {
         if (! $this->credencialesConfiguradas()) {
             throw new GatewayNoConfiguradoException(
-                'El pago con PayPal todavía no está configurado: faltan PAYPAL_CLIENT_ID/PAYPAL_CLIENT_SECRET '
-                .'en el archivo .env (modo sandbox). El checkout ya está listo, solo falta agregar credenciales.'
+                'El pago con PayPal todavía no está configurado: '
+                .'faltan PAYPAL_CLIENT_ID/PAYPAL_CLIENT_SECRET '
+                .'en el archivo .env.'
             );
         }
 
         $respuesta = Http::asForm()
-            ->withBasicAuth(config('services.paypal.client_id'), config('services.paypal.client_secret'))
-            ->post($this->baseUrl().'/v1/oauth2/token', ['grant_type' => 'client_credentials']);
+            ->withBasicAuth(
+                config('services.paypal.client_id'),
+                config('services.paypal.client_secret')
+            )
+            ->post(
+                $this->baseUrl().'/v1/oauth2/token',
+                [
+                    'grant_type' => 'client_credentials',
+                ]
+            );
 
         if ($respuesta->failed()) {
-            Log::error('PayPal: no se pudo obtener token de acceso', ['status' => $respuesta->status()]);
+            Log::error(
+                'PayPal: no se pudo obtener token de acceso',
+                [
+                    'status' => $respuesta->status(),
+                ]
+            );
 
-            throw new GatewayNoConfiguradoException('PayPal rechazó las credenciales configuradas. Revísalas en .env.');
+            throw new GatewayNoConfiguradoException(
+                'PayPal rechazó las credenciales configuradas. '
+                .'Revisa PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET en .env.'
+            );
         }
 
-        return $respuesta->json('access_token');
+        $token = $respuesta->json('access_token');
+
+        if (! $token) {
+            throw new GatewayNoConfiguradoException(
+                'PayPal no devolvió un token de acceso válido.'
+            );
+        }
+
+        return $token;
     }
 
-    public function iniciar(Order $order, Payment $payment, string $successUrl, string $cancelUrl): PaymentInitiationResult
-    {
+    /**
+     * Inicia una orden de pago en PayPal Sandbox.
+     *
+     * Nebula mantiene el pedido en CRC, pero para PayPal convertimos
+     * únicamente el total del pedido a USD.
+     */
+    public function iniciar(
+        Order $order,
+        Payment $payment,
+        string $successUrl,
+        string $cancelUrl
+    ): PaymentInitiationResult {
         $token = $this->tokenAcceso();
 
-        $order->loadMissing('items.producto');
+        /*
+         * Configuración definida en config/services.php.
+         *
+         * PAYPAL_CURRENCY=USD
+         * PAYPAL_CRC_PER_USD=500
+         */
+        $monedaPayPal = strtoupper(
+            (string) config('services.paypal.currency', 'USD')
+        );
 
-        $items = $order->items->map(fn ($item) => [
-            'name' => Str::limit($item->producto->nombre, 120, ''),
-            'quantity' => (string) $item->cantidad,
-            'unit_amount' => [
-                'currency_code' => $order->moneda,
-                'value' => number_format((float) $item->precio_unitario, 2, '.', ''),
-            ],
-        ])->values()->all();
+        $crcPorUsd = (float) config(
+            'services.paypal.crc_per_usd',
+            500
+        );
 
-        $itemTotal = number_format((float) $order->subtotal, 2, '.', '');
-        $taxTotal = number_format((float) $order->impuesto, 2, '.', '');
-        $shipping = number_format((float) $order->envio, 2, '.', '');
+        if ($crcPorUsd <= 0) {
+            throw new GatewayNoConfiguradoException(
+                'El tipo de cambio configurado para PayPal no es válido.'
+            );
+        }
+
+        /*
+         * Ejemplo:
+         *
+         * ₡27.360 / 500 = $54.72 USD
+         */
+        $totalPayPal = number_format(
+            (float) $order->total / $crcPorUsd,
+            2,
+            '.',
+            ''
+        );
 
         $respuesta = Http::withToken($token)
-            ->withHeaders(['PayPal-Request-Id' => 'nebula-order-'.$order->id.'-payment-'.$payment->id])
-            ->post($this->baseUrl().'/v2/checkout/orders', [
-                'intent' => 'CAPTURE',
-                'purchase_units' => [[
-                    'reference_id' => (string) $order->id,
-                    'custom_id' => (string) $order->id,
-                    'amount' => [
-                        'currency_code' => $order->moneda,
-                        'value' => number_format((float) $order->total, 2, '.', ''),
-                        'breakdown' => [
-                            'item_total' => ['currency_code' => $order->moneda, 'value' => $itemTotal],
-                            'tax_total' => ['currency_code' => $order->moneda, 'value' => $taxTotal],
-                            'shipping' => ['currency_code' => $order->moneda, 'value' => $shipping],
+            ->withHeaders([
+                'PayPal-Request-Id' =>
+                    'nebula-order-'.$order->id.'-payment-'.$payment->id,
+            ])
+            ->post(
+                $this->baseUrl().'/v2/checkout/orders',
+                [
+                    'intent' => 'CAPTURE',
+
+                    'purchase_units' => [
+                        [
+                            'reference_id' => (string) $order->id,
+
+                            'custom_id' => (string) $order->id,
+
+                            'description' =>
+                                'Pedido #'.$order->id.' - Nebula TCG',
+
+                            'amount' => [
+                                'currency_code' => $monedaPayPal,
+                                'value' => $totalPayPal,
+                            ],
                         ],
                     ],
-                    'items' => $items,
-                ]],
-                'application_context' => [
-                    'brand_name' => 'Nebula TCG',
-                    'user_action' => 'PAY_NOW',
-                    'return_url' => $successUrl,
-                    'cancel_url' => $cancelUrl,
-                ],
-            ]);
+
+                    'application_context' => [
+                        'brand_name' => 'Nebula TCG',
+                        'user_action' => 'PAY_NOW',
+                        'return_url' => $successUrl,
+                        'cancel_url' => $cancelUrl,
+                    ],
+                ]
+            );
 
         if ($respuesta->failed()) {
-            Log::error('PayPal: fallo al crear la orden', [
-                'order_id' => $order->id,
-                'status' => $respuesta->status(),
-                'body' => $respuesta->json(),
-            ]);
+            Log::error(
+                'PayPal: fallo al crear la orden',
+                [
+                    'order_id' => $order->id,
+                    'status' => $respuesta->status(),
+                    'body' => $respuesta->json(),
+                ]
+            );
 
-            throw new GatewayNoConfiguradoException('PayPal rechazó la solicitud de pago. Revisa las credenciales sandbox en .env.');
+            throw new GatewayNoConfiguradoException(
+                'PayPal no pudo procesar la solicitud de pago. '
+                .'Revisa storage/logs/laravel.log para conocer el motivo.'
+            );
         }
 
         $datos = $respuesta->json();
-        $aprobar = collect($datos['links'] ?? [])->firstWhere('rel', 'approve');
 
-        if (! $aprobar) {
-            throw new GatewayNoConfiguradoException('PayPal no devolvió una URL de aprobación para este pago.');
+        $aprobar = collect(
+            $datos['links'] ?? []
+        )->firstWhere(
+            'rel',
+            'approve'
+        );
+
+        if (! $aprobar || empty($aprobar['href'])) {
+            throw new GatewayNoConfiguradoException(
+                'PayPal no devolvió una URL de aprobación para este pago.'
+            );
         }
 
         return new PaymentInitiationResult(
@@ -129,31 +219,76 @@ class PayPalPaymentService implements PaymentGatewayInterface
         );
     }
 
-    public function verificar(string $referenciaProveedor): PaymentVerificationResult
-    {
+    /**
+     * Verifica una orden de PayPal.
+     *
+     * Si la orden ya fue aprobada por el comprador, se realiza
+     * la captura del pago desde el servidor.
+     */
+    public function verificar(
+        string $referenciaProveedor
+    ): PaymentVerificationResult {
         $token = $this->tokenAcceso();
 
-        $consulta = Http::withToken($token)->get($this->baseUrl().'/v2/checkout/orders/'.$referenciaProveedor);
+        $consulta = Http::withToken($token)
+            ->get(
+                $this->baseUrl()
+                .'/v2/checkout/orders/'
+                .$referenciaProveedor
+            );
 
         if ($consulta->failed()) {
-            return new PaymentVerificationResult(exitoso: false, estadoProveedor: 'error_api', referenciaProveedor: $referenciaProveedor);
+            Log::error(
+                'PayPal: fallo al consultar la orden',
+                [
+                    'id' => $referenciaProveedor,
+                    'status' => $consulta->status(),
+                    'body' => $consulta->json(),
+                ]
+            );
+
+            return new PaymentVerificationResult(
+                exitoso: false,
+                estadoProveedor: 'error_api',
+                referenciaProveedor: $referenciaProveedor
+            );
         }
 
         $estado = $consulta->json('status');
 
-        // El comprador ya aprobó en la página de PayPal pero el dinero
-        // todavía no se capturó: se captura aquí mismo, servidor-a-
-        // servidor, nunca confiando solo en que el navegador volvió a
-        // /checkout/exito.
+        /*
+         * El comprador ya aprobó el pago en PayPal.
+         * Ahora se captura servidor a servidor.
+         */
         if ($estado === 'APPROVED') {
             $captura = Http::withToken($token)
-                ->withHeaders(['PayPal-Request-Id' => 'nebula-capture-'.$referenciaProveedor])
-                ->post($this->baseUrl().'/v2/checkout/orders/'.$referenciaProveedor.'/capture', (object) []);
+                ->withHeaders([
+                    'PayPal-Request-Id' =>
+                        'nebula-capture-'.$referenciaProveedor,
+                ])
+                ->post(
+                    $this->baseUrl()
+                    .'/v2/checkout/orders/'
+                    .$referenciaProveedor
+                    .'/capture',
+                    (object) []
+                );
 
             if ($captura->failed()) {
-                Log::error('PayPal: fallo al capturar la orden', ['id' => $referenciaProveedor, 'status' => $captura->status()]);
+                Log::error(
+                    'PayPal: fallo al capturar la orden',
+                    [
+                        'id' => $referenciaProveedor,
+                        'status' => $captura->status(),
+                        'body' => $captura->json(),
+                    ]
+                );
 
-                return new PaymentVerificationResult(exitoso: false, estadoProveedor: 'error_captura', referenciaProveedor: $referenciaProveedor);
+                return new PaymentVerificationResult(
+                    exitoso: false,
+                    estadoProveedor: 'error_captura',
+                    referenciaProveedor: $referenciaProveedor
+                );
             }
 
             $estado = $captura->json('status');
@@ -167,31 +302,55 @@ class PayPalPaymentService implements PaymentGatewayInterface
     }
 
     /**
-     * Verificación de firma de webhooks de PayPal: a diferencia de
-     * Stripe (HMAC calculado localmente), PayPal exige devolverle el
-     * evento completo a su propia API para que confirme que la firma
-     * es válida (no hay forma de validarla sin llamarla).
+     * Verifica la firma de webhooks de PayPal.
+     *
+     * PayPal exige consultar su API para validar la firma del evento.
      */
-    public function firmaWebhookValida(Request $request): bool
-    {
-        $webhookId = config('services.paypal.webhook_id');
+    public function firmaWebhookValida(
+        Request $request
+    ): bool {
+        $webhookId = config(
+            'services.paypal.webhook_id'
+        );
 
-        if (! $webhookId || ! $this->credencialesConfiguradas()) {
+        if (
+            ! $webhookId
+            || ! $this->credencialesConfiguradas()
+        ) {
             return false;
         }
 
         $token = $this->tokenAcceso();
 
-        $respuesta = Http::withToken($token)->post($this->baseUrl().'/v1/notifications/verify-webhook-signature', [
-            'auth_algo' => $request->header('Paypal-Auth-Algo'),
-            'cert_url' => $request->header('Paypal-Cert-Url'),
-            'transmission_id' => $request->header('Paypal-Transmission-Id'),
-            'transmission_sig' => $request->header('Paypal-Transmission-Sig'),
-            'transmission_time' => $request->header('Paypal-Transmission-Time'),
-            'webhook_id' => $webhookId,
-            'webhook_event' => $request->json()->all(),
-        ]);
+        $respuesta = Http::withToken($token)
+            ->post(
+                $this->baseUrl()
+                .'/v1/notifications/verify-webhook-signature',
+                [
+                    'auth_algo' =>
+                        $request->header('Paypal-Auth-Algo'),
 
-        return $respuesta->ok() && $respuesta->json('verification_status') === 'SUCCESS';
+                    'cert_url' =>
+                        $request->header('Paypal-Cert-Url'),
+
+                    'transmission_id' =>
+                        $request->header('Paypal-Transmission-Id'),
+
+                    'transmission_sig' =>
+                        $request->header('Paypal-Transmission-Sig'),
+
+                    'transmission_time' =>
+                        $request->header('Paypal-Transmission-Time'),
+
+                    'webhook_id' =>
+                        $webhookId,
+
+                    'webhook_event' =>
+                        $request->json()->all(),
+                ]
+            );
+
+        return $respuesta->ok()
+            && $respuesta->json('verification_status') === 'SUCCESS';
     }
 }
