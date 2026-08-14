@@ -1,3 +1,228 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ==========================================================================
+   1. VARIABLES GLOBALES Y PALETA DE COLORES
+   ========================================================================== */
+:root {
+    /* Fondos */
+    --nebula-bg: #1a2334;           /* Fondo oscuro principal de la web */
+    --nebula-bg-card: #12324d;      /* Fondo para tarjetas y contenedores */
+    --nebula-bg-input: #55220e;     /* Fondo para inputs y cajas de texto */
+
+    /* Colores de Acento */
+    --nebula-blue: #38bdf8;         /* Azul claro (bordes y botones principales) */
+    --nebula-blue-dark: #0284c7;    /* Azul oscuro (efecto hover) */
+    --nebula-yellow: #facc15;       /* Amarillo (botones de búsqueda y acentos) */
+    --nebula-yellow-dark: #ca8a04;  /* Amarillo oscuro (efecto hover) */
+    --nebula-red: #ef4444;          /* Rojo (badges y botones secundarios) */
+    --nebula-red-dark: #dc2626;     /* Rojo oscuro (efecto hover) */
+
+    /* Textos (Forzados a blanco y colores de alto contraste) */
+    --nebula-white: #ffffff;        /* Blanco puro para títulos y enlaces */
+    --nebula-text: #ffffff;         /* Texto general */
+    --nebula-text-muted: #ffffff;   /* Texto secundario (gris muy claro para alta visibilidad) */
+    
+    /* Bordes */
+    --nebula-border: #12233d;       /* Color de bordes de tarjetas e insumos */
+}
+
+/* Aplicación del fondo y texto global */
+body.nebula-body {
+    background-color: var(--nebula-bg);
+    color: var(--nebula-text);
+}
+
+/* ==========================================================================
+   2. TEXTOS Y LEGIBILIDAD GLOBAL
+   ========================================================================== */
+/* Forzar blanco brillante a todos los encabezados */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--nebula-white) !important;
+}
+
+/* Textos secundarios y descripciones legibles */
+p, .text-muted, small, .small {
+    color: var(--nebula-text-muted) !important;
+}
+
+/* ==========================================================================
+   3. BARRA DE NAVEGACIÓN (NAVBAR)
+   ========================================================================== */
+.nebula-navbar {
+    background-color: #111622 !important; /* Fondo oscuro de la barra superior */
+    border-bottom: 2px solid var(--nebula-blue); /* Línea divisoria azul inferior */
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+/* Logo de la tienda */
+.nebula-logo {
+    height: 70px; /* Ancho/Alto del logo de la marca */
+    width: auto;
+    object-fit: contain;
+}
+
+/* Enlaces del menú principal */
+.nebula-navbar .nav-link {
+    color: var(--nebula-white) !important; /* Texto de los links en blanco */
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.nebula-navbar .nav-link:hover {
+    color: var(--nebula-yellow) !important; /* Cambia a amarillo al pasar el mouse */
+}
+
+/* ==========================================================================
+   4. FORMULARIO Y BARRA DE BÚSQUEDA (EXTENSIÓN HACIA LA IZQUIERDA)
+   ========================================================================== */
+/* Contenedor del formulario de búsqueda */
+.nebula-search-form {
+    flex-grow: 1;              /* Permite que el buscador crezca hacia la izquierda */
+    max-width: 600px;          /* Ancho máximo amplio para la barra */
+    margin-left: auto;         /* Empuja el buscador ocupando todo el espacio disponible */
+}
+
+/* Campo de texto de búsqueda */
+.nebula-search-input {
+    width: 100%;
+    background-color: var(--nebula-bg-input) !important;
+    border: 1px solid var(--nebula-border) !important;
+    color: var(--nebula-white) !important; /* Texto que escribe el usuario en blanco */
+}
+
+/* Texto de sugerencia (placeholder) */
+.nebula-search-input::placeholder {
+    color: #94a3b8 !important; /* Gris claro perfectamente legible */
+}
+
+/* Efecto al hacer clic en el buscador */
+.nebula-search-input:focus {
+    border-color: var(--nebula-blue) !important;
+    box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25) !important; /* Destello azul */
+}
+
+/* ==========================================================================
+   5. TARJETAS DE PRODUCTOS Y CARTAS
+   ========================================================================== */
+.card-product {
+    border: 1px solid var(--nebula-border);
+    border-radius: 1rem;
+    overflow: hidden;
+    background-color: var(--nebula-bg-card);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* Efecto hover sobre las tarjetas */
+.card-product:hover {
+    transform: translateY(-5px); /* Eleva la tarjeta */
+    border-color: var(--nebula-blue);
+    box-shadow: 0 0.6rem 1.5rem rgba(56, 189, 248, 0.25);
+}
+
+/* Textos dentro de la tarjeta */
+.card-product .card-title {
+    color: var(--nebula-white) !important;
+}
+
+.card-product .card-text {
+    color: var(--nebula-text-muted) !important;
+}
+
+/* ==========================================================================
+   6. INSIGNIAS (BADGES)
+   ========================================================================== */
+.badge-blue {
+    background-color: var(--nebula-blue);
+    color: #0f172a !important; /* Texto oscuro sobre fondo claro */
+    font-weight: 700;
+}
+
+.badge-yellow {
+    background-color: var(--nebula-yellow);
+    color: #0f172a !important; /* Texto oscuro sobre amarillo */
+    font-weight: 700;
+}
+
+.badge-red {
+    background-color: var(--nebula-red);
+    color: var(--nebula-white) !important; /* Texto blanco sobre rojo */
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   7. BOTONES PERSONALIZADOS
+   ========================================================================== */
+/* Botón Principal (Azul) */
+.btn-nebula-primary {
+    background-color: var(--nebula-blue);
+    border-color: var(--nebula-blue);
+    color: #0f172a !important;
+    font-weight: 700;
+}
+
+.btn-nebula-primary:hover {
+    background-color: var(--nebula-blue-dark);
+    border-color: var(--nebula-blue-dark);
+    color: var(--nebula-white) !important;
+}
+
+/* Botón Secundario / Buscar (Amarillo) */
+/* ==========================================================================
+   BOTÓN AGREGAR AL CARRITO
+   ========================================================================== */
+.btn-nebula-accent {
+    background-color: var(--nebula-yellow) !important;
+    border-color: var(--nebula-yellow) !important;
+    color: #0f172a !important; /* Texto oscuro de alto contraste */
+    font-weight: 700 !important;
+}
+
+.btn-nebula-accent:hover {
+    background-color: var(--nebula-yellow-dark) !important;
+    border-color: var(--nebula-yellow-dark) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   8. CAMPOS DE FORMULARIO Y SELECCIÓN
+   ========================================================================== */
+.form-control, .form-select {
+    background-color: var(--nebula-bg-input);
+    border: 1px solid var(--nebula-border);
+    color: var(--nebula-white) !important; /* Texto en blanco */
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--nebula-bg-input);
+    border-color: var(--nebula-blue);
+    color: var(--nebula-white) !important;
+    box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25);
+}
+
+.form-control::placeholder,
+.form-select::placeholder,
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8 !important; /* Gris claro (Slate-400) de alta visibilidad */
+    opacity: 1 !important;     /* Evita que Firefox les aplique transparencia */
+}
+
+/* Soporte para navegadores específicos */
+::-webkit-input-placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
+::-moz-placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
+:-ms-input-placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Asegura que el texto digitado sea blanco puro */
+.form-control,
+.form-select {
+    color: #ffffff !important;
+    background-color: #0f172a !important; /* Fondo ligeramente más claro que el contenedor */
+    border-color: #262d3d !important;
+}

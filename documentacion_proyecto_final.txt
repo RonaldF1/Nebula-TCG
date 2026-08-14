@@ -1,0 +1,169 @@
+DOCUMENTACIÓN ACTUALIZADA DEL PROYECTO FINAL - TIENDA VIRTUAL
+===============================================================
+
+1. INTRODUCCIÓN
+---------------
+Este documento recoge el análisis y el plan definitivo para el desarrollo de una tienda virtual en Laravel, enfocada en la venta de cartas Pokémon, sobres, cajas y productos relacionados con el coleccionismo. El proyecto está orientado a cumplir con los requisitos de la asignatura, las indicaciones del documento del proyecto y la rúbrica de evaluación.
+
+El sistema debe permitir a los usuarios registrarse, iniciar sesión, navegar un catálogo de productos, agregar artículos al carrito, completar una compra y consultar su historial de pedidos. Además, se deben implementar funciones adicionales como cookies, reportes en PDF, seguridad y documentación.
+
+La tienda estará diseñada para atraer a coleccionistas, jugadores y entusiastas de Pokémon, ofreciendo productos de diferentes categorías como cartas individuales, sobres de boosters, cajas de colección, accesorios y artículos temáticos.
+
+2. ANÁLISIS DE LOS APUNTES DE CLASE
+----------------------------------
+Los apuntes de las sesiones 9 y 10 son una base muy valiosa porque muestran:
+- cómo crear un proyecto Laravel,
+- cómo configurar SQLite,
+- cómo trabajar con migraciones, modelos y relaciones,
+- cómo instalar Laravel Breeze para autenticación,
+- cómo implementar un CRUD básico con rutas, controladores y vistas.
+
+Esto es muy útil porque la estructura del CRUD de "Ideas" puede adaptarse directamente al catálogo de productos del proyecto. La autenticación de Breeze también ofrece una base sólida para registro, login, logout y perfil de usuario.
+
+Conclusión:
+- Aproximadamente el 60% del proyecto puede apoyarse directamente en los apuntes.
+- Lo que falta por construir es la personalización para convertir el sistema en una tienda virtual completa.
+
+3. RELACIÓN ENTRE LOS REQUISITOS DEL PROYECTO Y LOS EJEMPLOS DE CLASE
+------------------------------------------------------------------------
+Requisito del proyecto | Estado | Acción a tomar
+----------------------|--------|--------------
+Registro de usuarios | Cubierto | Usar Breeze y agregar campos extras si se desea.
+Inicio y cierre de sesión | Cubierto | Breeze ya lo implementa con sesiones y CSRF.
+Perfil de usuario | Cubierto | Extender el perfil con datos adicionales y sección de pedidos.
+Historial de pedidos | Pendiente | Crear una relación User -> Orders y mostrarla en el perfil.
+Catálogo de productos | Parcialmente cubierto | Adaptar el CRUD de Ideas a Productos.
+Búsqueda y filtrado | Pendiente | Implementar filtros por nombre, categoría y precio.
+Carrito de compras | Pendiente | Crear lógica de carrito con sesión o base de datos.
+Cálculo de total con impuestos y envío | Pendiente | Implementar lógica propia de precios.
+Pasarela de pago | Pendiente | Integrar Stripe o PayPal Sandbox, o simular un pago aprobado.
+Tabla de compra/factura | Pendiente | Crear modelo Order y tabla de órdenes.
+Confirmación de pedido con seguimiento | Pendiente | Generar un número único al finalizar la compra.
+Cookies para productos vistos | Pendiente | Guardar IDs de productos en una cookie.
+Reportes en PDF | Pendiente | Implementar DomPDF y consultas de ventas.
+GitHub | Pendiente | Crear repositorio y usar commits regulares.
+SSL y hosting | Pendiente | Configurar despliegue y HTTPS.
+Pruebas unitarias | Pendiente | Escribir pruebas para autenticación, carrito, pedidos y búsqueda.
+Documentación y diagrama de caso de uso | Pendiente | Crear documento aparte con instrucciones, descripción y diagrama.
+
+4. PLAN DE TRABAJO DEFINITIVO
+-----------------------------
+El proyecto se organiza en fases claras para facilitar el desarrollo y la evaluación.
+
+FASE 0: Preparación del entorno y repositorio
+- Crear repositorio en GitHub.
+- Instalar herramientas necesarias: XAMPP, Composer, VS Code y extensiones PHP/Laravel.
+- Crear el proyecto Laravel.
+- Configurar SQLite en el archivo .env.
+- Verificar que el proyecto se ejecute correctamente.
+
+FASE 1: Autenticación y gestión de usuarios
+- Instalar Laravel Breeze.
+- Ejecutar migraciones.
+- Probar registro, login, logout y perfil.
+- Personalizar el perfil para agregar dirección, teléfono y sección de pedidos.
+
+FASE 2: Modelado de datos y relaciones
+- Crear migraciones para categories, products, orders, order_items, payments y views.
+- Definir relaciones entre usuarios, productos, categorías y pedidos.
+- Crear seeders para categorías y productos de prueba.
+
+FASE 3: Catálogo de productos (CRUD)
+- Adaptar el CRUD de Ideas para productos.
+- Crear vistas para listar, agregar, editar, ver y eliminar productos.
+- Implementar imágenes, precio, stock y categoría.
+- Añadir búsqueda y filtros por nombre, categoría y precio.
+
+FASE 4: Carrito de compras
+- Implementar carrito con sesión.
+- Permitir agregar, eliminar y actualizar productos.
+- Calcular subtotal, impuesto y costo de envío.
+- Mostrar el total en la vista del carrito.
+
+FASE 5: Proceso de compra y pago
+- Crear flujo de checkout.
+- Solicitar datos de envío.
+- Integrar una pasarela de pago de prueba o simulada.
+- Guardar la orden, sus items y el pago.
+- Mostrar confirmación con número de seguimiento.
+
+FASE 6: Cookies para productos vistos recientemente
+- Guardar el historial de productos visitados en una cookie.
+- Mostrar los productos más recientes en la interfaz.
+- Asegurar que la cookie sea segura y con tiempo de expiración razonable.
+
+FASE 7: Reportes en PDF
+- Instalar DomPDF.
+- Crear reportes de ventas por mes y por cliente.
+- Generar archivos PDF y permitir su descarga.
+
+FASE 8: Seguridad y validaciones
+- Validar todas las entradas del usuario.
+- Proteger formularios con CSRF.
+- Asegurar el uso de hashes para contraseñas.
+- Usar sesiones seguras y HTTPS en producción.
+
+FASE 9: Pruebas unitarias
+- Crear pruebas para autenticación, CRUD de productos, carrito y pedidos.
+- Ejecutar php artisan test.
+- Guardar evidencia de las pruebas.
+
+FASE 10: Documentación y diagrama de caso de uso
+- Redactar documentación con descripción del proyecto, instalación y uso.
+- Incluir el diagrama de caso de uso del proceso de compra.
+- Añadir capturas de pantallas de las funcionalidades principales.
+
+FASE 11: Despliegue y SSL
+- Subir el proyecto a un hosting gratuito.
+- Configurar HTTPS.
+- Probar las funciones en producción.
+
+FASE 12: Preparación de la exposición
+- Asignar módulos por integrante.
+- Preparar la presentación oral.
+- Anticipar preguntas de la docente sobre seguridad, diseño y funcionamiento.
+
+FASE 13: Entrega final
+- Comprimir el proyecto sin dependencias pesadas.
+- Adjuntar documentación, pruebas y archivo final.
+- Asegurar que GitHub esté actualizado.
+
+5. DISTRIBUCIÓN SUGERIDA DEL TRABAJO
+-----------------------------------
+Integrante 1:
+- Autenticación, perfil, historial de pedidos y configuración inicial.
+
+Integrante 2:
+- Catálogo de productos, categorías, búsqueda y filtrado.
+
+Integrante 3:
+- Carrito, proceso de compra, pasarela de pago y confirmación.
+
+Integrante 4:
+- Cookies, reportes PDF, pruebas unitarias, documentación y despliegue.
+
+6. PUNTOS CRÍTICOS Y RECOMENDACIONES
+------------------------------------
+- Comenzar por las fases base: entorno, autenticación y modelado de datos.
+- No dejar la pasarela de pago para el final.
+- Hacer commits regulares en GitHub.
+- Probar cada funcionalidad conforme se desarrolla.
+- Asegurar que todos los integrantes comprendan el proyecto y puedan explicarlo.
+- Usar IA solo como apoyo, pero entendiendo todo lo que se implemente.
+
+7. ENTREGABLES OBLIGATORIOS
+---------------------------
+- Código fuente completo del proyecto.
+- Documentación detallada.
+- Diagrama de caso de uso del proceso de compra.
+- Pruebas unitarias.
+- Exposición oral.
+- Repositorio en GitHub actualizado.
+
+8. CONCLUSIÓN
+------------
+Este plan integra los apuntes de clase con los requisitos del proyecto y ofrece una ruta clara para desarrollar una tienda virtual completa. El éxito del proyecto dependerá de cumplir con cada fase de forma ordenada, mantener la seguridad en todos los módulos y preparar una buena documentación y exposición final.
+
+NOTA DE ACTUALIZACIÓN
+---------------------
+Este documento se actualizará cada vez que se complete una tarea importante del proyecto, para mantener un registro claro del avance y de los cambios realizados.
