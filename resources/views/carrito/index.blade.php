@@ -54,9 +54,6 @@
             <h2 class="h3 fw-bold text-white mb-0">
                 <i class="bi bi-cart3 me-2"></i>Tu carrito
             </h2>
-            <a href="{{ route('catalogo.index') }}" class="text-decoration-none text-white-50 hover-white">
-                <i class="bi bi-arrow-left me-1"></i>Seguir comprando
-            </a>
         </div>
 
         @if (session('success'))

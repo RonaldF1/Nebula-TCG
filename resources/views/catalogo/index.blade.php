@@ -31,6 +31,7 @@
                         <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['set' => 'Prismatic Evolutions']) }}">Prismatic Evolutions</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['set' => 'Surging Sparks']) }}">Surging Sparks</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index', ['set' => 'Mega Evolution']) }}">Mega Evolution</a></li>
+                        <li class="nav-item"><a class="nav-link text-warning fw-bold" href="{{ route('catalogo.index', ['nombre' => 'PSA']) }}"><i class="bi bi-patch-check-fill me-1"></i>Cartas PSA</a></li>
                     </ul>
 
                     <!-- Formulario de Búsqueda -->
@@ -49,9 +50,19 @@
         </nav>
     </header>
 
-    <!-- Contenido Principal del Catálogo -->
     <main class="container mb-5 flex-grow-1">
-        <h2 class="h3 fw-bold text-white mb-4">Catálogo</h2>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="h3 fw-bold text-white m-0">Catálogo</h2>
+        <a href="{{ route('home') }}" class="btn btn-nebula-accent btn-md">
+            <i class="bi bi-grid"></i> Volver al inicio
+        </a>
+    </div>
+
+    <!-- Fila principal con espaciado g-4 -->
+    <div class="row g-4">
+
+        {{-- Productos vistos recientemente (Fase 6) --}}
+        @include('partials.recently-viewed')
 
         <div class="row">
             <!-- 1. Botón para abrir filtros (SOLO VISIBLE EN MÓVILES) -->
