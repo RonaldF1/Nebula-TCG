@@ -1,63 +1,58 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+    <div class="container py-5">
+        
+        <!-- Encabezado de la página -->
+        <div class="mb-4 pb-2 border-bottom border-secondary">
+            <h1 class="h3 font-weight-bold text-white mb-1">Perfil de Usuario</h1>
+            <p class="text-muted">Administra la configuración de tu cuenta, seguridad y compras.</p>
+        </div>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-
-            {{-- Mis compras --}}
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <section class="max-w-xl">
-                    <header>
-                        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-                            {{ __('Mis compras') }}
-                        </h2>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                            {{ __('Aquí verás el historial de tus pedidos una vez que realices tu primera compra.') }}
-                        </p>
-                    </header>
-
-                    <div class="mt-6">
-                        {{--
-                            Cuando exista el modelo Order (Fase 2/5), reemplazar por algo como:
-
-                            @forelse (auth()->user()->orders as $order)
-                                <div class="border-b py-3 flex justify-between text-sm">
-                                    <span>#{{ $order->numero_seguimiento }}</span>
-                                    <span>{{ $order->created_at->format('d/m/Y') }}</span>
-                                    <span>₡{{ number_format($order->total, 2) }}</span>
-                                    <span class="capitalize">{{ $order->estado }}</span>
-                                </div>
-                            @empty
-                                <p class="text-sm text-gray-500">Todavía no tienes pedidos.</p>
-                            @endforelse
-                        --}}
-                        <p class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ __('Todavía no tienes pedidos.') }}
-                        </p>
+        <div class="row g-4">
+            
+            <!-- TARJETA 1: Información del Perfil -->
+            <div class="col-lg-6">
+                <div class="card bg-dark text-white border-secondary shadow-sm rounded-3 h-100">
+                    <div class="card-body p-4">
+                        @include('profile.partials.update-profile-information-form')
                     </div>
-                </section>
+                </div>
             </div>
+
+            <!-- TARJETA 2: Actualizar Contraseña -->
+            <div class="col-lg-6">
+                <div class="card bg-dark text-white border-secondary shadow-sm rounded-3 h-100">
+                    <div class="card-body p-4">
+                        @include('profile.partials.update-password-form')
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA 3: Historial de Compras -->
+            <div class="col-12">
+                <div class="card bg-dark text-white border-secondary shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        <header class="mb-3">
+                            <h2 class="h5 text-white font-weight-bold mb-1">Mis Compras</h2>
+                            <p class="text-muted small mb-0">Aquí verás el historial de tus pedidos realizaciones en la tienda.</p>
+                        </header>
+                        
+                        <div class="p-3 rounded border border-secondary text-center text-muted">
+                            <i class="bi bi-bag-x fs-3 d-block mb-2"></i>
+                            Todavía no tienes pedidos registrados.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA 4: Zona de Peligro / Eliminar Cuenta -->
+            <div class="col-12">
+                <div class="card bg-dark text-white border-danger shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        @include('profile.partials.delete-user-form')
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </x-app-layout>
