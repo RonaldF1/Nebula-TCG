@@ -43,27 +43,38 @@ return [
     | SIEMPRE en modo de prueba/sandbox para este proyecto universitario.
     | Sin estas credenciales configuradas en .env, StripePaymentService /
     | PayPalPaymentService lanzan GatewayNoConfiguradoException en vez de
-    | fingir un pago exitoso (ver app/Services/Payments).
+    | fingir un pago exitoso.
     |
     */
 
     'stripe' => [
-        // Clave publicable: no es secreta, pero no se usa desde este
-        // backend (solo haría falta si se integrara Stripe.js en el
-        // navegador, que este proyecto no hace).
         'key' => env('STRIPE_KEY'),
-        // Clave secreta: autentica cada llamada a la API de Stripe.
         'secret' => env('STRIPE_SECRET'),
-        // Firma del webhook (la generan el Stripe CLI o el dashboard).
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
     'paypal' => [
         'client_id' => env('PAYPAL_CLIENT_ID'),
         'client_secret' => env('PAYPAL_CLIENT_SECRET'),
-        // "sandbox" | "live" — este proyecto solo debe usar "sandbox".
+
+        // Este proyecto debe usar sandbox para las pruebas.
         'mode' => env('PAYPAL_MODE', 'sandbox'),
+
+        // Se utilizará después para validar webhooks de PayPal.
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+
+        /*
+         * Nebula almacena y muestra precios en colones (CRC),
+         * pero PayPal no acepta CRC mediante Orders API.
+         * Por eso solamente para PayPal convertimos CRC -> USD.
+         */
+        'currency' => env('PAYPAL_CURRENCY', 'USD'),
+
+        /*
+         * Tipo de cambio fijo para el entorno de prueba.
+         * Ejemplo: ₡500 = $1 USD.
+         */
+        'crc_per_usd' => env('PAYPAL_CRC_PER_USD', 500),
     ],
 
 ];
