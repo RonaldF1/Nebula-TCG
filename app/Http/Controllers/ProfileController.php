@@ -14,10 +14,13 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
-    {
+        public function edit(Request $request): View
+        {
+        $compras = $request->user()->orders()->with('items.producto')->latest()->get();
+
         return view('profile.edit', [
             'user' => $request->user(),
+            'compras' => $compras,
         ]);
     }
 

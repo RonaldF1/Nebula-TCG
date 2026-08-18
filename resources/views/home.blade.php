@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nebula TCG - Tienda Pokémon</title>
+    <!-- Ícono de la pestaña / Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-nebula.png') }}?v=1">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -38,8 +40,32 @@
                     </form>
 
                     <!-- Accesos de Usuario y Carrito -->
-                    <div class="d-flex align-items-center ms-auto ms-lg-0">
-                        <a href="{{ route('profile.edit') }}" class="me-3 text-white" title="Mi cuenta"><i class="bi bi-person fs-4"></i></a>
+                    <div class="d-flex align-items-center ms-auto ms-lg-0 gap-3">
+                        
+                        <!-- Menú Admin (Solo visible para administradores) -->
+                        @auth
+                            @if(auth()->user()->es_admin)
+                                <div class="dropdown">
+                                    <a class="text-warning fw-bold text-decoration-none dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-shield-lock-fill fs-5"></i> <span class="d-none d-md-inline">Admin</span>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark shadow">
+                                        <li><a class="dropdown-item py-2" href="{{ route('admin.productos.index') }}"><i class="bi bi-box-seam me-2 text-white-50"></i>Productos</a></li>
+                                        <li><a class="dropdown-item py-2" href="{{ route('admin.productos.create') }}"><i class="bi bi-plus-circle me-2 text-white-50"></i>Crear Producto</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-2" href="{{ route('admin.reportes.ventas-mes') }}"><i class="bi bi-graph-up me-2 text-white-50"></i>Reportes</a></li>
+                                        <li><a class="dropdown-item py-2" href="{{ route('admin.reportes.ventas-cliente') }}"><i class="bi bi-people me-2 text-white-50"></i>Reportes por Cliente</a></li>
+                                    </ul>
+                                </div>
+                            @endif
+                        @endauth
+
+                        <!-- Acceso al perfil -->
+                        <a href="{{ route('profile.edit') }}" class="text-white text-decoration-none" title="Mi cuenta">
+                            <i class="bi bi-person fs-4"></i>
+                        </a>
+                        
+                        <!-- Carrito -->
                         @include('partials.cart-badge')
                     </div>
                 </div>
@@ -48,12 +74,11 @@
     </header>
 
 
-        <div class="row mt-1 mb-1">
-            <div class="col-12 text-center">
-                <a href="{{ route('catalogo.index') }}" class="btn btn-md btn-nebula-accent">Ver catálogo completo</a>
-            </div>
-            </div>
+    <div class="row mt-1 mb-1">
+        <div class="col-12 text-center">
+            <a href="{{ route('catalogo.index') }}" class="btn btn-md btn-nebula-accent">Ver catálogo completo</a>
         </div>
+    </div>
 
 
     <div class="container">
@@ -143,6 +168,19 @@
                 </div>
             @endforeach
         </div>
+    </div> 
+
+    <!-- Video del home sin controles al pasar el mouse -->
+    <div class="container-fluid px-0 my-5">
+        <div class="ratio ratio-21x9 shadow-lg overflow-hidden">
+            <video autoplay muted loop playsinline class="h-85 start-50 translate-middle-x" style="width: 95%; object-fit: cover; pointer-events: none;">
+                <source src="{{ asset('videos/banner-home.mp4') }}" type="video/mp4">
+                Tu navegador no soporta la reproducción de video.
+            </video>
+        </div>
+    </div>
+
+    <div class="container"> <!-- Abrimos de nuevo el container -->
 
         <!-- Sección Sets Destacados -->
         <div class="row mb-3">
@@ -203,10 +241,11 @@
 
         <div class="row g-4">
             @php
-                $cartas = $categorias->firstWhere('slug', 'cartas-individuales');
-                $sobres = $categorias->firstWhere('slug', 'sobres');
-                $cajas = $categorias->firstWhere('slug', 'cajas');
-                $accesorios = $categorias->firstWhere('slug', 'accesorios');
+                // Se verifica si $categorias existe en esta vista antes de intentar buscar (por si no se pasa desde HomeController)
+                $cartas = isset($categorias) ? $categorias->firstWhere('slug', 'cartas-individuales') : null;
+                $sobres = isset($categorias) ? $categorias->firstWhere('slug', 'sobres') : null;
+                $cajas = isset($categorias) ? $categorias->firstWhere('slug', 'cajas') : null;
+                $accesorios = isset($categorias) ? $categorias->firstWhere('slug', 'accesorios') : null;
             @endphp
 
             <div class="col-md-6 col-xl-3">
@@ -264,7 +303,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
-<!-- Footer sencillo para colocar justo antes de </body> -->
+<!-- Footer sencillo -->
 <footer class="mt-auto py-4 border-top border-secondary text-white-50" style="background-color: #0f172a;">
     <div class="container">
         <div class="row align-items-center gy-3">

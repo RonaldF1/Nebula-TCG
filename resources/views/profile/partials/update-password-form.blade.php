@@ -1,47 +1,37 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-            {{ __('Update Password') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
+    <header class="mb-4">
+        <h2 class="h5 text-white font-weight-bold mb-1">Actualizar Contraseña</h2>
+        <p class="text-muted small mb-0">Asegúrate de que tu cuenta utilice una contraseña larga y segura.</p>
     </header>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('password.update') }}" class="mt-3">
         @csrf
         @method('put')
 
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
+        <!-- Contraseña Actual -->
+        <div class="mb-3">
+            <label for="update_password_current_password" class="form-label text-white-50 small">Contraseña Actual</label>
+            <input type="password" id="update_password_current_password" name="current_password" class="form-control bg-dark text-white border-secondary" autocomplete="current-password">
         </div>
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
+        <!-- Nueva Contraseña -->
+        <div class="mb-3">
+            <label for="update_password_password" class="form-label text-white-50 small">Nueva Contraseña</label>
+            <input type="password" id="update_password_password" name="password" class="form-control bg-dark text-white border-secondary" autocomplete="new-password">
         </div>
 
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
+        <!-- Confirmar Contraseña -->
+        <div class="mb-3">
+            <label for="update_password_password_confirmation" class="form-label text-white-50 small">Confirmar Contraseña</label>
+            <input type="password" id="update_password_password_confirmation" name="password_confirmation" class="form-control bg-dark text-white border-secondary" autocomplete="new-password">
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <!-- Botón Guardar -->
+        <div class="d-flex align-items-center gap-3 mt-4">
+            <button type="submit" class="btn btn-nebula-accent fw-bold px-4 text-dark">Actualizar Contraseña</button>
 
             @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
-                >{{ __('Saved.') }}</p>
+                <span class="text-success small fw-bold"><i class="bi bi-check-circle me-1"></i>Actualizada</span>
             @endif
         </div>
     </form>

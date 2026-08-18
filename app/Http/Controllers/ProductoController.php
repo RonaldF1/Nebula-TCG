@@ -5,19 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Producto;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductoController extends Controller
 {
-    /**
-     * Cuántos productos recordar en la cookie.
-     */
     private const MAX_VISTOS_RECIENTES = 8;
 
-    /**
-     * Listado del catálogo con búsqueda y filtros avanzados.
-     */
+    // =========================================================
+    // ============ VISTAS PÚBLICAS (catálogo) ================
+    // =========================================================
+
     public function index(Request $request): View
     {
         $query = Producto::query()->with('categoria');
@@ -33,16 +34,6 @@ class ProductoController extends Controller
         if ($request->filled('categoria')) {
             $query->whereHas('categoria', function ($q) use ($request) {
                 $q->where('slug', $request->input('categoria'));
-            });
-        }
-
-        // Filtro rápido para cartas graduadas PSA
-        if ($request->boolean('solo_psa')) {
-            $query->where(function ($q) {
-                $q->where('rareza', 'like', 'PSA%')
-                  ->orWhereHas('categoria', function ($c) {
-                      $c->where('slug', 'cartas-graduadas');
-                  });
             });
         }
 
@@ -65,36 +56,11 @@ class ProductoController extends Controller
 
         $categorias = Categoria::orderBy('nombre')->get();
         $sets = Producto::whereNotNull('set')->distinct()->orderBy('set')->pluck('set');
-
-        // Separación de rarezas para facilitar su selección en el filtro
-        $rarezasGraduadas = Producto::whereNotNull('rareza')
-            ->where('rareza', 'like', 'PSA%')
-            ->distinct()
-            ->orderBy('rareza')
-            ->pluck('rareza');
-
-        $rarezasEstandar = Producto::whereNotNull('rareza')
-            ->where('rareza', 'not like', 'PSA%')
-            ->distinct()
-            ->orderBy('rareza')
-            ->pluck('rareza');
-
         $rarezas = Producto::whereNotNull('rareza')->distinct()->orderBy('rareza')->pluck('rareza');
 
-        return view('catalogo.index', compact(
-            'productos', 
-            'categorias', 
-            'sets', 
-            'rarezas', 
-            'rarezasGraduadas', 
-            'rarezasEstandar'
-        ));
+        return view('catalogo.index', compact('productos', 'categorias', 'sets', 'rarezas'));
     }
 
-    /**
-     * Detalle de un producto. Registra el producto en la cookie de
-     * "vistos recientemente".
-     */
     public function show(Request $request, Producto $producto): View
     {
         $producto->load('categoria');
@@ -104,31 +70,171 @@ class ProductoController extends Controller
         return view('catalogo.show', compact('producto'));
     }
 
-    /**
-     * Actualiza la cookie 'recently_viewed' con el id del producto visto,
-     * dejándolo primero en la lista y sin duplicados, limitado a
-     * MAX_VISTOS_RECIENTES elementos.
-     */
     private function registrarVistaReciente(Request $request, Producto $producto): void
     {
         $vistos = json_decode($request->cookie('recently_viewed', '[]'), true);
         $vistos = is_array($vistos) ? $vistos : [];
 
-        // Quitar el producto si ya estaba (para no repetirlo) y ponerlo primero
         $vistos = array_values(array_diff($vistos, [$producto->id]));
         array_unshift($vistos, $producto->id);
-
-        // Limitar cantidad
         $vistos = array_slice($vistos, 0, self::MAX_VISTOS_RECIENTES);
 
         Cookie::queue(cookie(
             name: 'recently_viewed',
             value: json_encode($vistos),
-            minutes: 1440, // 1 día, como pide el plan
+            minutes: 1440,
             path: null,
             domain: null,
-            secure: app()->isProduction(), // en local (http) no forzamos HTTPS
+            secure: app()->isProduction(),
             httpOnly: true,
         ));
+    }
+
+    // =========================================================
+    // ============ ADMINISTRACIÓN (CRUD) ======================
+    // Todas estas rutas están protegidas por el middleware 'admin'
+    // =========================================================
+
+    /**
+     * Panel de administración: tabla con todos los productos.
+     */
+    public function adminIndex(Request $request): View
+    {
+        $productos = Producto::with('categoria')
+            ->orderBy('nombre')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.productos.index', compact('productos'));
+    }
+
+    /**
+     * Formulario para crear un producto nuevo.
+     */
+    public function create(): View
+    {
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('admin.productos.create_or_edit', [
+            'producto' => new Producto(),
+            'categorias' => $categorias,
+            'modo' => 'crear',
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $datos = $this->validarDatos($request);
+        $datos['slug'] = $this->generarSlugUnico($datos['nombre']);
+
+        if ($request->hasFile('imagen_archivo')) {
+            $datos['imagen'] = $request->file('imagen_archivo')->store('productos', 'public');
+        }
+
+        Producto::create($datos);
+
+        return redirect()
+            ->route('admin.productos.index')
+            ->with('status', 'Producto creado correctamente.');
+    }
+
+    /**
+     * Formulario para editar un producto existente.
+     */
+    public function edit(Producto $producto): View
+    {
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('admin.productos.create_or_edit', [
+            'producto' => $producto,
+            'categorias' => $categorias,
+            'modo' => 'editar',
+        ]);
+    }
+
+    public function update(Request $request, Producto $producto): RedirectResponse
+    {
+        $datos = $this->validarDatos($request, $producto->id);
+
+        // Solo regeneramos el slug si cambió el nombre
+        if ($datos['nombre'] !== $producto->nombre) {
+            $datos['slug'] = $this->generarSlugUnico($datos['nombre'], $producto->id);
+        }
+
+        if ($request->hasFile('imagen_archivo')) {
+            // Borramos la imagen anterior si existía y estaba en storage
+            if ($producto->imagen) {
+                Storage::disk('public')->delete($producto->imagen);
+            }
+            $datos['imagen'] = $request->file('imagen_archivo')->store('productos', 'public');
+        }
+
+        $producto->update($datos);
+
+        return redirect()
+            ->route('admin.productos.index')
+            ->with('status', 'Producto actualizado correctamente.');
+    }
+
+    public function destroy(Producto $producto): RedirectResponse
+    {
+        if ($producto->imagen) {
+            Storage::disk('public')->delete($producto->imagen);
+        }
+
+        $producto->delete();
+
+        return redirect()
+            ->route('admin.productos.index')
+            ->with('status', 'Producto eliminado.');
+    }
+
+    /**
+     * Reglas de validación compartidas entre store() y update().
+     */
+    private function validarDatos(Request $request, ?int $ignorarId = null): array
+    {
+        $reglaSlugUnico = $ignorarId
+            ? "unique:productos,slug,{$ignorarId}"
+            : 'unique:productos,slug';
+
+        $validado = $request->validate([
+            'categoria_id' => ['required', 'exists:categorias,id'],
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string'],
+            'precio' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'set' => ['nullable', 'string', 'max:255'],
+            'rareza' => ['nullable', 'string', 'max:255'],
+            'anio' => ['nullable', 'integer', 'min:1990', 'max:2100'],
+            'idioma' => ['required', 'string', 'max:255'],
+            'tipo_producto' => ['required', 'string', 'max:255'],
+            'imagen_archivo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        unset($validado['imagen_archivo']);
+
+        return $validado;
+    }
+
+    /**
+     * Genera un slug único a partir del nombre (agregando -2, -3... si hace falta).
+     */
+    private function generarSlugUnico(string $nombre, ?int $ignorarId = null): string
+    {
+        $base = Str::slug($nombre);
+        $slug = $base;
+        $contador = 2;
+
+        while (
+            Producto::where('slug', $slug)
+                ->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))
+                ->exists()
+        ) {
+            $slug = $base.'-'.$contador;
+            $contador++;
+        }
+
+        return $slug;
     }
 }
