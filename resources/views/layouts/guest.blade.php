@@ -11,18 +11,40 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
         <!-- Scripts -->
         @vite(['resources/css/auth.css', 'resources/js/app.js'])
+
+        <style>
+            /* Mantiene la capa oscura transparente en el fondo de Pokémon */
+            .auth-bg {
+                background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('{{ asset("images/fondo_logins.png") }}') no-repeat center center fixed !important;
+                background-size: cover !important;
+            }
+
+            /* Estilo FORZADO para la tarjeta del formulario */
+            .card-login-solida {
+                background-color: #1e293b !important;
+                color: #ffffff !important;
+                border: 1px solid #475569 !important;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+            }
+        </style>
     </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
+    <body class="font-sans antialiased auth-bg relative min-h-screen">
+        
+        <!-- Contenedor Principal -->
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
             <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
+                <a href="{{ url('/') }}">
+                    <x-application-logo class="w-20 h-20 fill-current text-white drop-shadow-md" />
                 </a>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden sm:rounded-lg">
+            <!-- CUADRO: Formulario con color sólido -->
+            <div class="card-login-solida w-full sm:max-w-md mt-6 px-6 py-6 overflow-hidden sm:rounded-xl">
                 {{ $slot }}
             </div>
         </div>

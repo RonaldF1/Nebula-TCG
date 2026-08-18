@@ -28,20 +28,41 @@
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+                <span class="ms-2 text-sm text-gray-400">{{ __('Remember me') }}</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+        <!-- Acciones Principales -->
+        <div class="flex items-center justify-between mt-6">
+            <!-- Izquierda: Botón Volver al Inicio -->
+            <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-gray-200 text-gray-900 text-xs font-bold rounded-lg shadow-md transition duration-150 ease-in-out transform active:scale-95">
+                <i class="bi bi-arrow-left"></i> VOLVER AL INICIO
+            </a>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <!-- Derecha: Olvidó contraseña y Botón de Login -->
+            <div class="flex items-center gap-3">
+                @if (Route::has('password.request'))
+                    <a class="underline text-sm text-gray-300 hover:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                        {{ __('Forgot your password?') }}
+                    </a>
+                @endif
+
+                <x-primary-button class="ms-2">
+                    {{ __('Log in') }}
+                </x-primary-button>
+            </div>
         </div>
+
+        <!-- Sección de Registro (Nuevo Botón / Enlace) -->
+        @if (Route::has('register'))
+            <div class="mt-6 pt-4 border-t border-slate-700 text-center">
+                <p class="text-sm text-gray-400">
+                    ¿No tienes una cuenta aún?
+                    <a href="{{ route('register') }}" class="font-bold text-indigo-400 hover:text-indigo-300 underline ms-1">
+                        Regístrate aquí
+                    </a>
+                </p>
+            </div>
+        @endif
     </form>
 </x-guest-layout>

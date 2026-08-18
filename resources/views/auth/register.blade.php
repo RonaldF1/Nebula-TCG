@@ -60,14 +60,23 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
+        <!-- Acciones Principales -->
+        <div class="flex items-center justify-between mt-6">
+            <!-- Izquierda: Botón Volver al Inicio -->
+            <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-gray-200 text-gray-900 text-xs font-bold rounded-lg shadow-md transition duration-150 ease-in-out transform active:scale-95">
+                <i class="bi bi-arrow-left"></i> VOLVER AL INICIO
             </a>
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+            <!-- Derecha: Already registered? y Botón REGISTER -->
+            <div class="flex items-center gap-3">
+                <a class="underline text-sm text-gray-300 hover:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
+                    {{ __('Already registered?') }}
+                </a>
+
+                <x-primary-button class="ms-2">
+                    {{ __('Register') }}
+                </x-primary-button>
+            </div>
         </div>
     </form>
 </x-guest-layout>
