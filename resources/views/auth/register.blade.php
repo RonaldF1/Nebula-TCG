@@ -1,4 +1,14 @@
 <x-guest-layout>
+    <!-- Slot para definir la imagen de fondo ÚNICAMENTE para Registro -->
+    <x-slot name="style">
+        <style>
+            .auth-bg {
+                background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('{{ asset("images/fondo_register.png") }}') no-repeat center center fixed !important;
+                background-size: cover !important;
+            }
+        </style>
+    </x-slot>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -30,10 +40,10 @@
             <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
         </div>
 
-        <!-- Fecha de nacimiento -->
+      <!-- Fecha de nacimiento -->
         <div class="mt-4">
             <x-input-label for="fecha_nacimiento" :value="__('Fecha de nacimiento')" />
-            <x-text-input id="fecha_nacimiento" class="block mt-1 w-full" type="date" name="fecha_nacimiento" :value="old('fecha_nacimiento')" />
+            <x-text-input id="fecha_nacimiento" class="block mt-1 w-full" type="date" name="fecha_nacimiento" :value="old('fecha_nacimiento')" style="color-scheme: dark;" />
             <x-input-error :messages="$errors->get('fecha_nacimiento')" class="mt-2" />
         </div>
 

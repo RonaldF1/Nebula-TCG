@@ -18,12 +18,6 @@
         @vite(['resources/css/auth.css', 'resources/js/app.js'])
 
         <style>
-            /* Mantiene la capa oscura transparente en el fondo de Pokémon */
-            .auth-bg {
-                background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('{{ asset("images/fondo_logins.png") }}') no-repeat center center fixed !important;
-                background-size: cover !important;
-            }
-
             /* Estilo FORZADO para la tarjeta del formulario */
             .card-login-solida {
                 background-color: #1e293b !important;
@@ -32,6 +26,18 @@
                 box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
             }
         </style>
+
+        <!-- Carga el fondo personalizado si existe, de lo contrario carga el de login -->
+        @if(isset($style))
+            {{ $style }}
+        @else
+            <style>
+                .auth-bg {
+                    background: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)), url('{{ asset("images/fondo_logins.png") }}') no-repeat center center fixed !important;
+                    background-size: cover !important;
+                }
+            </style>
+        @endif
     </head>
     <body class="font-sans antialiased auth-bg relative min-h-screen">
         
