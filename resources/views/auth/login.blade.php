@@ -36,7 +36,7 @@
         <div class="flex items-center justify-between mt-6">
             <!-- Izquierda: Botón Volver al Inicio -->
             <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-gray-200 text-gray-900 text-xs font-bold rounded-lg shadow-md transition duration-150 ease-in-out transform active:scale-95">
-                <i class="bi bi-arrow-left"></i> VOLVER AL INICIO
+                <i class=""></i> VOLVER AL INICIO
             </a>
 
             <!-- Derecha: Olvidó contraseña y Botón de Login -->

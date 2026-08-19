@@ -171,9 +171,10 @@
     </div> 
 
    <!-- Video del home (100% Full Width) -->
+<!-- Video del home sin controles al pasar el mouse -->
 <div class="container-fluid px-0 my-5">
     <div class="ratio ratio-21x9 shadow-lg overflow-hidden">
-        <video autoplay muted loop playsinline class="w-100 h-100" style="object-fit: cover; pointer-events: none;">
+        <video autoplay muted loop playsinline class="h-90 start-50 translate-middle-x" style="width: 95%; object-fit: cover; pointer-events: none;">
             <source src="{{ asset('videos/banner-home.mp4') }}" type="video/mp4">
             Tu navegador no soporta la reproducción de video.
         </video>
