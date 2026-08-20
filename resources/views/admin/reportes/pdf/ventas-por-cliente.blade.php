@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
-        body { font-family: sans-serif; font-size: 12px; color: #1e293b; }
+        body { 
+            font-family: "DejaVu Sans", sans-serif; 
+            font-size: 12px; 
+            color: #1e293b; 
+        }
         h1 { font-size: 18px; margin-bottom: 4px; }
         p.subtitulo { color: #64748b; margin-top: 0; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; }
@@ -32,7 +36,7 @@
                     <td>{{ $fila->user->name ?? 'Usuario eliminado' }}</td>
                     <td>{{ $fila->user->email ?? '—' }}</td>
                     <td class="numero">{{ $fila->cantidad_pedidos }}</td>
-                    <td class="numero">₡{{ number_format($fila->total_gastado, 2) }}</td>
+                    <td class="numero">&#8353;{{ number_format($fila->total_gastado, 2) }}</td>
                 </tr>
             @empty
                 <tr><td colspan="4">No hay ventas registradas.</td></tr>
@@ -43,7 +47,7 @@
                 <tr>
                     <td colspan="2">Total general</td>
                     <td class="numero">{{ $datos->sum('cantidad_pedidos') }}</td>
-                    <td class="numero">₡{{ number_format($datos->sum('total_gastado'), 2) }}</td>
+                    <td class="numero">&#8353;{{ number_format($datos->sum('total_gastado'), 2) }}</td>
                 </tr>
             </tfoot>
         @endif
