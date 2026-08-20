@@ -7,6 +7,9 @@
                 <p class="text-muted mb-0">Crea, edita o elimina productos del catálogo.</p>
             </div>
             <div class="d-flex gap-2">
+                <a href="{{ route('admin.pedidos.index') }}" class="btn btn-outline-light">
+                    <i class="bi bi-receipt"></i> Pedidos
+                </a>
                 <a href="{{ route('admin.reportes.ventas-mes') }}" class="btn btn-outline-light">
                     <i class="bi bi-graph-up"></i> Reportes
                 </a>

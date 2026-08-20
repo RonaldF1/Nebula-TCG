@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminPedidoController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -48,7 +49,7 @@ Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function
 // ===== Webhooks (Llamadas servidor a servidor) =====
 Route::post('/checkout/webhook/{proveedor}', [PaymentController::class, 'webhook'])->name('checkout.webhook');
 
-// ===== Administración de Productos y Reportes (Solo Admins) =====
+// ===== Administración de Productos, Pedidos y Reportes (Solo Admins) =====
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Productos
     Route::get('/productos', [ProductoController::class, 'adminIndex'])->name('productos.index');
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/productos/{producto:slug}/editar', [ProductoController::class, 'edit'])->name('productos.edit');
     Route::put('/productos/{producto:slug}', [ProductoController::class, 'update'])->name('productos.update');
     Route::delete('/productos/{producto:slug}', [ProductoController::class, 'destroy'])->name('productos.destroy');
+
+    // Pedidos
+    Route::get('/pedidos', [AdminPedidoController::class, 'index'])->name('pedidos.index');
+    Route::get('/pedidos/{order}', [AdminPedidoController::class, 'show'])->name('pedidos.show');
 
     // Reportes de ventas
     Route::prefix('reportes')->name('reportes.')->group(function () {
